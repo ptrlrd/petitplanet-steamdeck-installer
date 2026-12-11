@@ -1,0 +1,11 @@
+[project]
+name = "petitplanet-steamdeck-installer"
+version = "0.2.0"
+description = "One command to add Petit Planet to Steam on a Steam Deck, running HoYoPlay through Proton."
+requires-python = ">=3.8"
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

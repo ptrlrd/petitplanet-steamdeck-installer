@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+
+tool_dir=$(dirname "$(readlink -f "$0")")
+verb=$1
+shift
+
+run_proton() {
+    exec "$(cat "$tool_dir/proton-dir")/proton" "$verb" "$@"
+}
+
+hoyoplay_launcher() {
+    printf '%s/pfx/drive_c/Program Files/HoYoPlay/launcher.exe' "$STEAM_COMPAT_DATA_PATH"
+}
+
+is_launch_verb() {
+    [ "$verb" = "waitforexitandrun" ] || [ "$verb" = "run" ]
+}
+
+run_hoyoplay() {
+    launcher=$(hoyoplay_launcher)
+    cd "$(dirname "$launcher")"
+    run_proton "$launcher"
+}
+
+if is_launch_verb && [ -f "$(hoyoplay_launcher)" ]; then
+    run_hoyoplay
+fi
+run_proton "$@"
