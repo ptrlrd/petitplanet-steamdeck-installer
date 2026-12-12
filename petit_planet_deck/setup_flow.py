@@ -11,7 +11,7 @@ from .backups import back_up_once
 from .compat_tool_files import TOOL_DISPLAY_NAME, TOOL_NAME, install_compat_tool
 from .exe_icon import largest_icon_png
 from .installer import InstallerLocator
-from .proton import find_proton
+from .proton import STABLE_HINT, find_proton, is_experimental
 from .steam_client import SteamClient
 from .steam_install import SteamInstall
 
@@ -66,6 +66,11 @@ class DeckSetup:
         proton_dir = find_proton(self._steam, self._options.proton_dir)
         install_compat_tool(self._steam, proton_dir)
         self._say(f"Installed the '{TOOL_DISPLAY_NAME}' compatibility tool, using {proton_dir.name}.")
+        if self._options.proton_dir is None and is_experimental(proton_dir):
+            self._say(
+                "Proton Experimental can stop HoYoPlay's sign-in from working. In Steam, open Library, "
+                f"search for '{STABLE_HINT}' or newer, install it, then run this again to switch."
+            )
 
     def _close_steam(self) -> None:
         if self._client.is_running():

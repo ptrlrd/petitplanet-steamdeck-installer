@@ -20,7 +20,7 @@ Already set it up by hand with the guide? Run the same command. It moves your ex
 
 ## How it works
 
-- It installs a Steam compatibility tool called **Petit Planet (HoYoPlay)** in `~/.steam/root/compatibilitytools.d/petitplanet`. The tool runs the game through Proton Experimental, or the newest Proton you have. It opens HoYoPlay once it's installed in the game's Proton prefix, and the installer until then.
+- It installs a Steam compatibility tool called **Petit Planet (HoYoPlay)** in `~/.steam/root/compatibilitytools.d/petitplanet`. The tool runs the game through the newest numbered Proton you have, such as Proton 11 or 10, and uses Proton Experimental only when nothing else is installed: Experimental's December 2026 builds stopped HoYoPlay's sign-in from working. It opens HoYoPlay once it's installed in the game's Proton prefix, and the installer until then.
 - It adds the **Petit Planet** shortcut to every Steam account on the Deck and sets it to use that tool.
 - It takes the Petit Planet icon out of the installer and builds the library artwork from it: the cover, banner and background, plus the logo and icon, in each account's `config/grid` folder. Artwork you already picked in Steam stays as it is, and no game art is kept in this repository.
 
@@ -42,7 +42,7 @@ Pass these after the command, or to `./install.sh` in a checkout.
 | `--installer PATH` | newest `PetitPlanet*.exe` in Downloads | a specific installer |
 | `--downloads PATH` | `~/Downloads` | where to look for, and wait for, the installer |
 | `--steam-root PATH` | `~/.local/share/Steam` | Steam's data folder |
-| `--proton-dir PATH` | Proton Experimental | a specific Proton folder, such as a GE-Proton build |
+| `--proton-dir PATH` | the newest numbered Proton | a specific Proton folder, such as a GE-Proton build |
 
 ## Uninstall
 

@@ -12,9 +12,18 @@ def install_proton(library, name):
     return folder
 
 
-def test_prefers_proton_experimental(tmp_path):
+def test_prefers_the_newest_numbered_proton_over_experimental(tmp_path):
     steam = SteamInstall(tmp_path)
     install_proton(tmp_path, "Proton 9.0")
+    install_proton(tmp_path, "Proton - Experimental")
+    eleven = install_proton(tmp_path, "Proton 11.0")
+    install_proton(tmp_path, "Proton 10.0")
+
+    assert find_proton(steam) == eleven.resolve()
+
+
+def test_uses_experimental_when_nothing_else_is_installed(tmp_path):
+    steam = SteamInstall(tmp_path)
     experimental = install_proton(tmp_path, "Proton - Experimental")
 
     assert find_proton(steam) == experimental.resolve()
@@ -42,7 +51,7 @@ def test_looks_in_other_steam_libraries(tmp_path):
 def test_ignores_folders_without_a_proton_script(tmp_path):
     (tmp_path / "steamapps" / "common" / "Proton - Experimental").mkdir(parents=True)
 
-    with pytest.raises(SetupError, match="Proton Experimental"):
+    with pytest.raises(SetupError, match="Proton 10"):
         find_proton(SteamInstall(tmp_path))
 
 

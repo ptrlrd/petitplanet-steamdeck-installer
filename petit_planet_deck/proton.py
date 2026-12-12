@@ -11,6 +11,7 @@ from .steam_install import SteamInstall
 PROTON_EXPERIMENTAL = "Proton - Experimental"
 VERSIONED_PROTON = re.compile(r"Proton (\d+(?:\.\d+)*)$")
 PROTON_SCRIPT = "proton"
+STABLE_HINT = "Proton 10"
 
 
 def find_proton(steam: SteamInstall, chosen: Optional[Path] = None) -> Path:
@@ -19,7 +20,7 @@ def find_proton(steam: SteamInstall, chosen: Optional[Path] = None) -> Path:
     installed = _installed_protons(steam)
     if not installed:
         raise SetupError(
-            "Proton is not installed. In Steam, open Library, search for 'Proton Experimental', "
+            f"Proton is not installed. In Steam, open Library, search for '{STABLE_HINT}', "
             "install it, then run this again."
         )
     return max(installed, key=_preference)
@@ -58,8 +59,11 @@ def _is_proton(folder: Path) -> bool:
     return bool(named_like_proton) and (folder / PROTON_SCRIPT).is_file()
 
 
+def is_experimental(folder: Path) -> bool:
+    return folder.name == PROTON_EXPERIMENTAL
+
+
 def _preference(folder: Path) -> tuple:
-    if folder.name == PROTON_EXPERIMENTAL:
-        return (1, ())
-    version = VERSIONED_PROTON.match(folder.name).group(1)
-    return (0, tuple(int(part) for part in version.split(".")))
+    if is_experimental(folder):
+        return (0, ())
+    return (1, tuple(int(part) for part in VERSIONED_PROTON.match(folder.name).group(1).split(".")))
