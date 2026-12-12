@@ -10,6 +10,8 @@ TOOL_NAME = "petitplanet"
 TOOL_DISPLAY_NAME = "Petit Planet (HoYoPlay)"
 TOOL_SCRIPT = Path(__file__).parent / "tool" / TOOL_NAME
 STEAM_LINUX_RUNTIME_SNIPER = "1628350"
+PROTON_MANIFEST = "toolmanifest.vdf"
+COPIED_KEYS = ("require_tool_appid", "use_sessions", "compatmanager_layer_name")
 EXECUTABLE_MODE = 0o755
 
 
@@ -19,7 +21,7 @@ def install_compat_tool(steam: SteamInstall, proton_dir: Path) -> Path:
     _install_script(directory)
     (directory / "proton-dir").write_text(f"{proton_dir}\n", encoding="utf-8")
     (directory / "compatibilitytool.vdf").write_text(text_vdf.dumps(_compatibility_tool()), encoding="utf-8")
-    (directory / "toolmanifest.vdf").write_text(text_vdf.dumps(_tool_manifest()), encoding="utf-8")
+    (directory / "toolmanifest.vdf").write_text(text_vdf.dumps(_tool_manifest(proton_dir)), encoding="utf-8")
     return directory
 
 
@@ -44,12 +46,23 @@ def _compatibility_tool() -> dict:
     }
 
 
-def _tool_manifest() -> dict:
+def _proton_manifest(proton_dir: Path) -> dict:
+    found = proton_dir / PROTON_MANIFEST
+    if not found.is_file():
+        return {}
+    manifest = text_vdf.loads(found.read_text(encoding="utf-8")).get("manifest", {})
+    return manifest if isinstance(manifest, dict) else {}
+
+
+def _tool_manifest(proton_dir: Path) -> dict:
+    proton = _proton_manifest(proton_dir)
+    copied = {key: proton[key] for key in COPIED_KEYS if isinstance(proton.get(key), str)}
     return {
         "manifest": {
             "version": "2",
             "commandline": f"/{TOOL_NAME} %verb%",
             "require_tool_appid": STEAM_LINUX_RUNTIME_SNIPER,
             "use_sessions": "1",
+            **copied,
         }
     }

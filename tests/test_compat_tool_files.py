@@ -74,3 +74,24 @@ def test_passes_other_verbs_straight_to_proton(tool):
     output = run_tool(steam, directory, "getcompatpath", "/some/path")
 
     assert output[1:] == ["getcompatpath", "/some/path"]
+
+
+def test_the_tool_runs_in_the_same_runtime_as_its_proton(tmp_path):
+    proton_dir = tmp_path / "Proton 11.0"
+    proton_dir.mkdir()
+    (proton_dir / "proton").write_text("")
+    (proton_dir / "toolmanifest.vdf").write_text(
+        '"manifest" { "version" "2" "commandline" "/proton %verb%" "require_tool_appid" "3810310" '
+        '"use_sessions" "1" "compatmanager_layer_name" "proton" }'
+    )
+    directory = install_compat_tool(SteamInstall(tmp_path / "Steam"), proton_dir)
+    manifest = text_vdf.loads((directory / "toolmanifest.vdf").read_text())["manifest"]
+    assert manifest["require_tool_appid"] == "3810310"
+    assert manifest["compatmanager_layer_name"] == "proton"
+    assert manifest["commandline"] == f"/{TOOL_NAME} %verb%"
+
+
+def test_the_tool_falls_back_to_the_sniper_runtime_without_a_proton_manifest(tool):
+    _steam, directory = tool
+    manifest = text_vdf.loads((directory / "toolmanifest.vdf").read_text())["manifest"]
+    assert manifest["require_tool_appid"] == "1628350"
